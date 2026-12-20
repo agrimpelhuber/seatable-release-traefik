@@ -13,15 +13,15 @@ services:
       - MKNOD
     environment:
       #- "aliasgroup1=" # comma separated list of domais, allowed to use collabora online. e.g. https://cloud.seatable.io
-      - "aliasgroup1=https://seatable.gebaer.de"
-      - "aliasgroup2=https://cloud.gebaer.de"
+      - "aliasgroup1=${COLLABORA_FRAME_DOMAIN_1}"
+      - "aliasgroup2=${COLLABORA_FRAME_DOMAIN_2}"
       - "server_name=${COLLABORA_SERVER_HOSTNAME}:${COLLABORA_PORT:-6232}"
       - "username=${COLLABORA_ADMIN:-admin}"
       - "password=${COLLABORA_PW:-disabled_by_default}"
       - "DONT_GEN_SSL_CERT=true"
       - "TZ=${TIME_ZONE:-Europe/Berlin}"
       - extra_params=--o:admin_console.enable=${COLLABORA_ENABLE_ADMIN_CONSOLE:-false}
-        --o:net.content_security_policy=frame-ancestors https://seatable.gebaer.de https://cloud.gebaer.de
+        --o:net.content_security_policy=frame-ancestors ${COLLABORA_FRAME_DOMAIN_1}${COLLABORA_FRAME_DOMAIN_2}
         --o:ssl.enable=false
         --o:ssl.termination=true
         --o:user_interface.mode=classic
@@ -38,7 +38,7 @@ services:
       traefik.http.routers.collabora.entrypoints: "websecure"
 #      traefik.http.routers.collabora.middlewares: "brotliin@docker,brotliout@docker,seatableheaders@docker,seatableallow@docker,collabora-host@docker"
       traefik.http.routers.collabora.middlewares: "brotliin@docker,brotliout@docker,collabora-frame@docker"
-      traefik.http.middlewares.collabora-frame.headers.contentSecurityPolicy: "frame-ancestors 'self' https://seatable.gebaer.de https://cloud.gebaer.de"
+      traefik.http.middlewares.collabora-frame.headers.contentSecurityPolicy: "frame-ancestors 'self' ${COLLABORA_FRAME_DOMAIN_1} ${COLLABORA_FRAME_DOMAIN_2}"
       traefik.http.routers.collabora.rule: "Host(`${COLLABORA_SERVER_HOSTNAME:?Variable is not set or empty}`)"
       traefik.http.routers.collabora.tls.certresolver: "${TRAEFIK_CERTRESOLVER:?Variable is not set or empty}"
       traefik.http.services.collabora.loadbalancer.server.port: ${COLLABORA_UPSTREAM_PORT:-9980}
